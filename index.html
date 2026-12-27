@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Keeps the page out of Google search. Remove this line if you want it public in search. -->
 <meta name="robots" content="noindex, nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Telugu:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#fdf8f3; --card:#ffffff; --ink:#2b2320; --muted:#7a6c64;
@@ -167,6 +167,25 @@
   nav a:hover::after,nav a.active::after{transform:scaleX(1)}
   nav a.active{color:var(--accent)}
 
+  /* ===== Language switch ===== */
+  nav .links{flex:1;overflow-x:auto;min-width:0;padding:8px 0}
+  .lang{display:flex;flex:none;border:1px solid var(--accent);border-radius:999px;overflow:hidden}
+  .lang button{border:0;background:transparent;color:var(--accent);font:600 12px 'Inter','Noto Sans Telugu',sans-serif;padding:5px 11px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  html[lang="te"] body,html[lang="te"] .btn{font-family:'Inter','Noto Sans Telugu',sans-serif}
+  html[lang="te"] :is(h1,h2,h3){font-family:'Noto Serif Telugu','Playfair Display',serif;line-height:1.4}
+  html[lang="te"] :is(.tagline,.verse span){letter-spacing:0}
+
+  /* ===== Finger shown on clickable photos ===== */
+  .tap{position:relative;display:block;cursor:pointer}
+  .tap::after{content:"\1F446";position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:21px;pointer-events:none;z-index:3;animation:tap 1.4s ease-in-out infinite}
+  @keyframes tap{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.12)}}
+  .tap .photo,.gallery .tap img{cursor:pointer;display:block}
+  .tap:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:16px}
+  .point{display:inline-block;font-size:24px;align-self:center;animation:point 1s ease-in-out infinite}
+  @keyframes point{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+  .lightbox.single .lb-nav{display:none}
+
   /* Respect people who turn animations off in their device settings */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -176,13 +195,14 @@
   @media print{
     .reveal{opacity:1!important;transform:none!important}
     .progress{display:none}
+    .tap::after,.point,.lang{display:none!important}
     .hero{animation:none;background:none}
     .photo{animation:none}
   }
 
   @media (max-width:720px){
     .hero .wrap{grid-template-columns:1fr;text-align:center}
-    .photo{max-width:260px;margin:0 auto}
+    .photo-wrap{max-width:260px;width:100%;margin:0 auto}
     .chips,.actions{justify-content:center}
     .hero p.sub{margin:0 auto}
     dl.rows{grid-template-columns:120px 1fr}
@@ -201,31 +221,35 @@
 <nav>
   <div class="wrap">
     <div class="links">
-      <a href="#about">About</a>
-      <a href="#personal">Personal</a>
-      <a href="#education">Education &amp; Career</a>
-      <a href="#family">Family</a>
-      <a href="#faith">Faith</a>
-      <a href="#horoscope">Horoscope</a>
-      <a href="#preferences">Preferences</a>
-      <a href="#gallery">Photos</a>
-      <a href="#contact">Contact</a>
+      <a href="#about" data-i18n>About</a>
+      <a href="#personal" data-i18n>Personal</a>
+      <a href="#education" data-i18n>Education &amp; Career</a>
+      <a href="#family" data-i18n>Family</a>
+      <a href="#faith" data-i18n>Faith</a>
+      <a href="#horoscope" data-i18n>Horoscope</a>
+      <a href="#preferences" data-i18n>Preferences</a>
+      <a href="#gallery" data-i18n>Photos</a>
+      <a href="#contact" data-i18n>Contact</a>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="te">తెలుగు</button>
     </div>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap">
-    <img id="photo" class="photo" alt="Profile photo">
+    <div class="tap photo-wrap" id="photoTap" role="button" tabindex="0" aria-label="Open profile photo"><img id="photo" class="photo" alt="Profile photo"></div>
     <div>
       <div class="tagline" id="tagline"></div>
       <h1 id="name"></h1>
       <p class="sub" id="headline"></p>
       <div class="chips" id="chips"></div>
       <div class="actions">
-        <a class="btn" id="contactBtn" href="#contact">Contact Family</a>
-        <button class="btn ghost" onclick="window.print()">Download as PDF</button>
-        <button class="btn ghost" id="shareBtn">Share</button>
+        <a class="btn" id="contactBtn" href="#contact" data-i18n>Contact Family</a>
+        <button class="btn ghost" onclick="window.print()" data-i18n>Download as PDF</button>
+        <button class="btn ghost" id="shareBtn" data-i18n>Share</button>
       </div>
     </div>
   </div>
@@ -239,38 +263,38 @@
 </div>
 
 <main class="wrap">
-  <section id="about"><h2>About Me</h2><div class="card"><p class="about" id="aboutText"></p></div></section>
+  <section id="about"><h2 data-i18n>About Me</h2><div class="card"><p class="about" id="aboutText"></p></div></section>
 
-  <section id="personal"><h2>Personal Details</h2><div class="card"><dl class="rows" id="personalRows"></dl></div></section>
+  <section id="personal"><h2 data-i18n>Personal Details</h2><div class="card"><dl class="rows" id="personalRows"></dl></div></section>
 
-  <section id="education"><h2>Education &amp; Career</h2>
+  <section id="education"><h2 data-i18n>Education &amp; Career</h2>
     <div class="grid">
-      <div class="card"><h3>Education</h3><dl class="rows" id="eduRows"></dl></div>
-      <div class="card"><h3>Profession</h3><dl class="rows" id="jobRows"></dl></div>
+      <div class="card"><h3 data-i18n>Education</h3><dl class="rows" id="eduRows"></dl></div>
+      <div class="card"><h3 data-i18n>Profession</h3><dl class="rows" id="jobRows"></dl></div>
     </div>
   </section>
 
-  <section id="family"><h2>Family Details</h2><div class="card"><dl class="rows" id="familyRows"></dl></div></section>
+  <section id="family"><h2 data-i18n>Family Details</h2><div class="card"><dl class="rows" id="familyRows"></dl></div></section>
 
-  <section id="faith"><h2>Faith &amp; Church</h2><div class="card"><dl class="rows" id="faithRows"></dl></div></section>
+  <section id="faith"><h2 data-i18n>Faith &amp; Church</h2><div class="card"><dl class="rows" id="faithRows"></dl></div></section>
 
-  <section id="horoscope"><h2>Horoscope</h2><div class="card"><dl class="rows" id="horoRows"></dl></div></section>
+  <section id="horoscope"><h2 data-i18n>Horoscope</h2><div class="card"><dl class="rows" id="horoRows"></dl></div></section>
 
-  <section id="preferences"><h2>Partner Preferences</h2>
+  <section id="preferences"><h2 data-i18n>Partner Preferences</h2>
     <div class="card"><dl class="rows" id="prefRows"></dl>
       <div id="prefListWrap">
-        <h3 style="margin-top:18px">Looking for someone who is</h3>
+        <h3 style="margin-top:18px" data-i18n>Looking for someone who is</h3>
         <ul class="list" id="prefList"></ul>
       </div>
     </div>
   </section>
 
-  <section id="gallery"><h2>Photos</h2>
+  <section id="gallery"><h2 data-i18n>Photos</h2>
     <div class="gallery" id="galleryGrid"></div>
     <div class="actions" style="margin-top:18px" id="albumActions"></div>
   </section>
 
-  <section id="contact"><h2>Contact</h2>
+  <section id="contact"><h2 data-i18n>Contact</h2>
     <div class="card">
       <p id="contactNote" style="margin-bottom:14px;color:var(--muted)"></p>
       <dl class="rows" id="contactRows"></dl>
@@ -282,9 +306,9 @@
 
 <footer>
   <div class="wrap">
-    <p class="blink">Biodata shared for matrimonial purposes only. Please do not forward without the family's permission.</p>
-    <p class="noprint" style="margin-top:6px">Last updated: <span id="updated"></span></p>
-    <p class="noprint hidden" id="viewsWrap" style="margin-top:6px">&#128065; <strong id="viewCount">0</strong> profile views</p>
+    <p class="blink" data-i18n>Biodata shared for matrimonial purposes only. Please do not forward without the family's permission.</p>
+    <p class="noprint" style="margin-top:6px"><span data-i18n>Last updated:</span> <span id="updated"></span></p>
+    <p class="noprint hidden" id="viewsWrap" style="margin-top:6px">&#128065; <strong id="viewCount">0</strong> <span data-i18n>profile views</span></p>
   </div>
 </footer>
 
@@ -435,19 +459,144 @@ const DATA = {
   updated: "November 2026"
 };
 
+/* ================= TELUGU TRANSLATIONS =================
+   Format: "English text": "Telugu text". If you change any English text in DATA,
+   change the matching left side here too, otherwise it stays in English. */
+const TE = {
+  "About": "నా గురించి",
+  "Personal": "వ్యక్తిగతం",
+  "Education & Career": "విద్య & ఉద్యోగం",
+  "Family": "కుటుంబం",
+  "Faith": "విశ్వాసం",
+  "Horoscope": "జాతకం",
+  "Preferences": "అభిరుచులు",
+  "Photos": "ఫోటోలు",
+  "Contact": "సంప్రదించండి",
+  "About Me": "నా గురించి",
+  "Personal Details": "వ్యక్తిగత వివరాలు",
+  "Education": "విద్య",
+  "Profession": "వృత్తి",
+  "Family Details": "కుటుంబ వివరాలు",
+  "Faith & Church": "విశ్వాసం & సంఘం",
+  "Partner Preferences": "జీవిత భాగస్వామి అభిరుచులు",
+  "Looking for someone who is": "ఇలాంటి వారి కోసం చూస్తున్నాను",
+  "Contact Family": "కుటుంబాన్ని సంప్రదించండి",
+  "Download as PDF": "PDF డౌన్‌లోడ్",
+  "Share": "షేర్ చేయండి",
+  "Link copied!": "లింక్ కాపీ అయింది!",
+  "Biodata shared for matrimonial purposes only. Please do not forward without the family's permission.": "ఈ బయోడేటా వివాహ సంబంధాల కోసం మాత్రమే. దయచేసి కుటుంబ అనుమతి లేకుండా ఇతరులకు పంపవద్దు.",
+  "Last updated:": "చివరిగా నవీకరించినది:",
+  "profile views": "మంది ప్రొఫైల్ చూశారు",
+  "✝ Biodata": "✝ బయోడేటా",
+  "Shanti Raj P": "శాంతి రాజ్ పి",
+  "Biodata": "బయోడేటా",
+  "Marriage biodata of": "వివాహ బయోడేటా:",
+  "Software professional who loves travel, family time and good food.": "ప్రయాణాలు, కుటుంబంతో గడపడం, మంచి భోజనాన్ని ఇష్టపడే సాఫ్ట్‌వేర్ ప్రొఫెషనల్.",
+  "28 years": "28 సంవత్సరాలు",
+  "5'7\"": "5'7\"",
+  "SC- Madiga (Christian)": "SC- మాదిగ (క్రైస్తవ)",
+  "Kurnool": "కర్నూలు",
+  "Full name": "పూర్తి పేరు",
+  "Pare Shanti Raj": "పారే శాంతి రాజ్",
+  "Date of birth": "పుట్టిన తేదీ",
+  "30 June 1998": "30 జూన్ 1998",
+  "Age": "వయస్సు",
+  "Height": "ఎత్తు",
+  "5 ft 7 in": "5 అడుగుల 7 అంగుళాలు",
+  "Marital status": "వైవాహిక స్థితి",
+  "Unmarried": "అవివాహితుడు",
+  "Religion / Caste": "మతం / కులం",
+  "Hindu / SC- Madiga (Christian)": "హిందూ / SC- మాదిగ (క్రైస్తవ)",
+  "Mother tongue": "మాతృభాష",
+  "Telugu": "తెలుగు",
+  "Languages known": "తెలిసిన భాషలు",
+  "Telugu, English, Hindi": "తెలుగు, ఇంగ్లీష్, హిందీ",
+  "Diet": "ఆహారం",
+  "Vegetarian and Non-vegetarian": "శాకాహారం మరియు మాంసాహారం",
+  "Habits": "అలవాట్లు",
+  "Non-smoker, non-drinker": "ధూమపానం, మద్యపానం అలవాటు లేదు",
+  "Permanent Address": "శాశ్వత చిరునామా",
+  "Thimmamdoddi Village, C Belagal Mandal, Kurnool Dist - 518462": "తిమ్మందొడ్డి గ్రామం, సి. బెళగల్ మండలం, కర్నూలు జిల్లా - 518462",
+  "Current city": "ప్రస్తుత నివాసం",
+  "Hyderabad, Telangana": "హైదరాబాద్, తెలంగాణ",
+  "Highest degree": "అత్యున్నత విద్యార్హత",
+  "B.Tech (Computer Science)": "బి.టెక్ (కంప్యూటర్ సైన్స్)",
+  "College": "కళాశాల",
+  "Rajeev Gandhi Memorial College of Engineering and Technology, Nandyal": "రాజీవ్ గాంధీ మెమోరియల్ ఇంజనీరింగ్ అండ్ టెక్నాలజీ కళాశాల, నంద్యాల",
+  "Year of passing": "ఉత్తీర్ణత సంవత్సరం",
+  "Occupation": "ఉద్యోగం",
+  "Software Engineer": "సాఫ్ట్‌వేర్ ఇంజనీర్",
+  "Company": "సంస్థ",
+  "Work location": "పని చేసే ప్రదేశం",
+  "Hyderabad": "హైదరాబాద్",
+  "Experience": "అనుభవం",
+  "4.8+ years": "4.8+ సంవత్సరాలు",
+  "Annual income": "వార్షిక ఆదాయం",
+  "₹ 12.5 LPA": "₹ 12.5 లక్షలు",
+  "Monthly income": "నెలవారీ ఆదాయం",
+  "Up to ₹ 1 Lakh": "₹ 1 లక్ష వరకు",
+  "Father": "తండ్రి",
+  "Mr. Ashirvadam (Agriculturist)": "శ్రీ ఆశీర్వాదం (రైతు)",
+  "Mother": "తల్లి",
+  "Mrs. Ramanamma (Homemaker and Agriculturist)": "శ్రీమతి రమణమ్మ (గృహిణి మరియు రైతు)",
+  "Siblings": "తోబుట్టువులు",
+  "Family type": "కుటుంబ నేపథ్యం",
+  "Christian family (believers in Jesus Christ)": "క్రైస్తవ కుటుంబం (యేసుక్రీస్తు విశ్వాసులు)",
+  "Native place": "స్వస్థలం",
+  "Kurnool District, Andhra Pradesh": "కర్నూలు జిల్లా, ఆంధ్రప్రదేశ్",
+  "Residence": "నివాసం",
+  "Own house": "సొంత ఇల్లు",
+  "Believers in Jesus Christ": "యేసుక్రీస్తు విశ్వాసులు",
+  "Denomination": "సంఘ శాఖ",
+  "Church name": "సంఘం పేరు",
+  "Church location": "సంఘం ఉన్న ప్రదేశం",
+  "Pastor": "పాస్టర్",
+  "Baptism": "బాప్తిస్మం",
+  "Time of birth": "పుట్టిన సమయం",
+  "Place of birth": "పుట్టిన స్థలం",
+  "Rasi": "రాశి",
+  "Nakshatram": "నక్షత్రం",
+  "Gotram": "గోత్రం",
+  "Age range": "వయస్సు పరిధి",
+  "Location": "ప్రదేశం",
+  "Phone": "ఫోన్",
+  "Email": "ఈమెయిల్",
+  "Serious proposals only. Please reach out directly.": "గంభీరమైన సంబంధాలు మాత్రమే. దయచేసి నేరుగా సంప్రదించండి.",
+  "Tap any icon below to reach me directly": "నన్ను నేరుగా సంప్రదించడానికి కింది ఐకాన్‌ను నొక్కండి",
+  "View to see more Photos :-": "మరిన్ని ఫోటోలు చూడండి",
+  "View full album": "పూర్తి ఆల్బమ్ చూడండి",
+  "Call": "కాల్ చేయండి",
+  "Call Father": "నాన్నకు కాల్ చేయండి",
+  "WhatsApp": "వాట్సాప్",
+  "Add photo": "ఫోటో జోడించండి",
+  "Namaste, I saw the biodata and would like to connect.": "నమస్తే, బయోడేటా చూశాను. మీతో మాట్లాడాలనుకుంటున్నాము."
+};
+TE[DATA.about] = "నేను నిజాయితీ, గౌరవం మరియు పరస్పర అవగాహనకు విలువనిచ్చే సాదాసీదా, శ్రద్ధగల, కుటుంబానికి ప్రాధాన్యమిచ్చే వ్యక్తిని. కుటుంబం, స్నేహితులతో సమయం గడపడం, కొత్త విషయాలు నేర్చుకోవడం, కొత్త ప్రదేశాలు చూడడం నాకు ఇష్టం. సానుకూల దృక్పథంతో ఉంటూ, నాకు ముఖ్యమైన వారికి అండగా నిలవాలని నమ్ముతాను. ప్రేమ, అవగాహన ఉన్న జీవిత భాగస్వామితో సంతోషకరమైన, ప్రశాంతమైన, విజయవంతమైన జీవితాన్ని నిర్మించుకోవాలని ఆశిస్తున్నాను.";
+TE[DATA.family.Siblings] = "మా కుటుంబంలో నేనే పెద్దవాడిని. నాకు వివాహమైన ఒక చెల్లెలు, మెకానిక్ గ్యారేజీలో పనిచేస్తున్న అవివాహితుడైన తమ్ముడు, ఇంటర్మీడియట్ చదువుతున్న అవివాహిత చెల్లెలు ఉన్నారు.";
+// Bible book names. Verse text stays in English unless you add te: "..." to a verse (copy it from your Telugu Bible).
+const BOOKS_TE = {"Song of Solomon":"పరమగీతము","1 Corinthians":"1 కొరింథీయులకు","Hebrews":"హెబ్రీయులకు","Ephesians":"ఎఫెసీయులకు","1 Peter":"1 పేతురు","Numbers":"సంఖ్యాకాండము","Psalm":"కీర్తనలు","Proverbs":"సామెతలు","Isaiah":"యెషయా","Ecclesiastes":"ప్రసంగి","Colossians":"కొలొస్సయులకు","Philippians":"ఫిలిప్పీయులకు"};
+
+let lang = "en";
+try { lang = localStorage.getItem("lang") || "en"; } catch (e) {}
+const urlLang = new URLSearchParams(location.search).get("lang");   // link ending ?lang=te opens in Telugu
+if (urlLang) lang = urlLang;
+if (lang !== "te") lang = "en";
+const t = s => (lang === "te" && Object.prototype.hasOwnProperty.call(TE, s)) ? TE[s] : s;
+
 /* ================= Rendering code (no need to edit) ================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = obj => Object.entries(obj).filter(([k,v]) => String(v).trim() !== "");
 const PHONE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
 // A value can be plain text, or { text, call } to show a tap-to-call phone icon (the number itself is not displayed)
+const callLabel = k => k === "Father" ? t("Call Father") : t("Call") + " " + t(k);
 const rows = obj => clean(obj).map(([k,v]) => {
   let html;
   if (typeof v === "object") {
-    html = esc(v.text || "");
-    if (v.call) html += ` <a class="call-ico" href="${esc(v.call)}" title="Call ${esc(k)}" aria-label="Call ${esc(k)}">${PHONE_SVG}</a>`;
-  } else html = esc(v);
-  return `<dt>${esc(k)}</dt><dd>${html}</dd>`;
+    html = esc(t(v.text || ""));
+    if (v.call) html += ` <a class="call-ico" href="${esc(v.call)}" title="${esc(callLabel(k))}" aria-label="${esc(callLabel(k))}">${PHONE_SVG}</a>`;
+  } else html = esc(t(v));
+  return `<dt>${esc(t(k))}</dt><dd>${html}</dd>`;
 }).join("");
 // Coloured logo buttons (WhatsApp green, Gmail red, LinkedIn blue, Instagram gradient ...)
 const ICONS = {
@@ -460,7 +609,7 @@ const ICONS = {
 };
 // kind = key of ICONS (also the CSS colour class). The icon is the small coloured logo shown before the label.
 const brandBtn = (kind, href, label, newTab) =>
-  `<a class="btn brand ${kind === "father" ? "call father" : kind}" href="${href}"${newTab ? ' target="_blank" rel="noopener"' : ""}>${ICONS[kind === "father" ? "call" : kind]}<span>${label}</span></a>`;
+  `<a class="btn brand ${kind === "father" ? "call father" : kind}" href="${href}"${newTab ? ' target="_blank" rel="noopener"' : ""}>${ICONS[kind === "father" ? "call" : kind]}<span>${t(label)}</span></a>`;
 
 const hideSection = id => {
   $(id).classList.add("hidden");
@@ -468,29 +617,8 @@ const hideSection = id => {
   if (link) link.classList.add("hidden");
 };
 
-document.title = DATA.name + " — Biodata";
-$("tagline").textContent = DATA.tagline;
-$("name").textContent = DATA.name;
-$("headline").textContent = DATA.headline;
-$("photo").src = DATA.photo;
-$("photo").onerror = function(){
-  this.onerror = null;
-  this.src = "data:image/svg+xml;utf8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="100%" height="100%" fill="#f6e3e5"/><text x="50%" y="50%" text-anchor="middle" fill="#9b2335" font-family="sans-serif" font-size="22">Add photo</text></svg>');
-};
-$("chips").innerHTML = DATA.chips.map(c => `<span class="chip">${esc(c)}</span>`).join("");
-$("aboutText").textContent = DATA.about;
-$("personalRows").innerHTML = rows(DATA.personal);
-$("eduRows").innerHTML = rows(DATA.education);
-$("jobRows").innerHTML = rows(DATA.job);
-$("familyRows").innerHTML = rows(DATA.family);
-$("updated").textContent = DATA.updated;
-
-// Faith & Church
-if (clean(DATA.faith).length) $("faithRows").innerHTML = rows(DATA.faith);
-else hideSection("faith");
-
-// Bible verse: a different verse on every refresh (never the same one twice in a row)
+// Pick the Bible verse once per visit (never the same one twice in a row)
+let verse = null;
 if (DATA.verses && DATA.verses.length) {
   const n = DATA.verses.length;
   let last = -1;
@@ -498,35 +626,22 @@ if (DATA.verses && DATA.verses.length) {
   let i = Math.floor(Math.random() * n);
   if (n > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
   try { localStorage.setItem("lastVerse", String(i)); } catch (e) {}
-  const v = DATA.verses[i];
-  $("verseText").textContent = "\u201C" + v.text + "\u201D";
-  $("verseRef").textContent = v.ref || "";
-  $("verse").classList.remove("hidden");
+  verse = DATA.verses[i];
 }
 
-// Horoscope
-if (clean(DATA.horoscope).length) $("horoRows").innerHTML = rows(DATA.horoscope);
-else hideSection("horoscope");
-
-// Preferences
-const hasPrefRows = clean(DATA.preferences).length > 0;
-const hasPrefList = DATA.preferenceList.length > 0;
-if (hasPrefRows || hasPrefList) {
-  $("prefRows").innerHTML = rows(DATA.preferences);
-  if (hasPrefList) $("prefList").innerHTML = DATA.preferenceList.map(p => `<li>${esc(p)}</li>`).join("");
-  else $("prefListWrap").classList.add("hidden");
-} else hideSection("preferences");
+$("photo").src = DATA.photo;
+$("photo").onerror = function(){
+  this.onerror = null;
+  this.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="100%" height="100%" fill="#f6e3e5"/><text x="50%" y="50%" text-anchor="middle" fill="#9b2335" font-family="sans-serif" font-size="22">' + t("Add photo") + '</text></svg>');
+};
 
 // Gallery + lightbox
 const hasAlbum = !!(DATA.albumLink && DATA.albumLink.trim());
 function refreshGallery(){ if (!$("galleryGrid").querySelector("img") && !hasAlbum) hideSection("gallery"); }
-if (hasAlbum) {
-  $("albumActions").innerHTML =
-    brandBtn("photos", esc(DATA.albumLink), esc(DATA.albumLabel || "View full album"), true);
-}
 if (DATA.gallery.length) {
-  $("galleryGrid").innerHTML = DATA.gallery.map(src => `<img src="${esc(src)}" alt="Photo" loading="lazy">`).join("");
-  $("galleryGrid").querySelectorAll("img").forEach(img => img.addEventListener("error", () => { img.remove(); refreshGallery(); }));
+  $("galleryGrid").innerHTML = DATA.gallery.map(src => `<div class="tap" role="button" tabindex="0"><img src="${esc(src)}" alt="Photo" loading="lazy"></div>`).join("");
+  $("galleryGrid").querySelectorAll("img").forEach(img => img.addEventListener("error", () => { img.parentElement.remove(); refreshGallery(); }));
 } else refreshGallery();
 const lb = $("lightbox"), lbImg = lb.querySelector("img");
 let lbIndex = 0;
@@ -536,10 +651,19 @@ const showLb = i => {
   if (!imgs.length) return;
   lbIndex = (i + imgs.length) % imgs.length;
   lbImg.src = imgs[lbIndex].src;
+  lb.classList.remove("single");
   lb.classList.add("open");
 };
 $("galleryGrid").addEventListener("click", e => {
-  if (e.target.tagName === "IMG") showLb(galleryImgs().indexOf(e.target));
+  const tile = e.target.closest(".tap");
+  if (tile) showLb(galleryImgs().indexOf(tile.querySelector("img")));
+});
+$("photoTap").addEventListener("click", () => {
+  lbImg.src = $("photo").src;
+  lb.classList.add("open", "single");
+});
+document.addEventListener("keydown", e => {   // keyboard users: Enter / Space opens a photo
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("tap")) { e.preventDefault(); e.target.click(); }
 });
 lb.addEventListener("click", e => { if (!e.target.closest(".lb-nav")) lb.classList.remove("open"); });
 $("lbPrev").addEventListener("click", () => showLb(lbIndex - 1));
@@ -547,53 +671,103 @@ $("lbNext").addEventListener("click", () => showLb(lbIndex + 1));
 document.addEventListener("keydown", e => {
   if (!lb.classList.contains("open")) return;
   if (e.key === "Escape") lb.classList.remove("open");
+  if (lb.classList.contains("single")) return;
   if (e.key === "ArrowLeft") showLb(lbIndex - 1);
   if (e.key === "ArrowRight") showLb(lbIndex + 1);
 });
 
 // Share button: phone share sheet if available, otherwise copy the link
 $("shareBtn").addEventListener("click", async () => {
-  const url = location.href.split("#")[0];
+  const link = new URL(location.href); link.hash = "";
+  if (lang === "te") link.searchParams.set("lang", "te"); else link.searchParams.delete("lang");
+  const url = link.href;
   try {
     if (navigator.share) {
-      await navigator.share({ title: DATA.name + " — Biodata", text: "Marriage biodata of " + DATA.name, url });
+      await navigator.share({ title: t(DATA.name) + " — " + t("Biodata"), text: t("Marriage biodata of") + " " + t(DATA.name), url });
       return;
     }
     await navigator.clipboard.writeText(url);
-    const b = $("shareBtn"), old = b.textContent;
-    b.textContent = "Link copied!";
-    setTimeout(() => { b.textContent = old; }, 2000);
+    const b = $("shareBtn");
+    b.textContent = t("Link copied!");
+    setTimeout(() => { b.textContent = t("Share"); }, 2000);
   } catch (err) { /* user cancelled sharing */ }
 });
 
-// Contact
-const { note, ...contactRows } = DATA.contact;
-const hasContact = clean(contactRows).length > 0 || DATA.whatsapp.trim() !== "";
-if (hasContact) {
-  $("contactNote").textContent = note;
-  if (DATA.iconNote && DATA.iconNote.trim()) {
-    $("iconNote").textContent = DATA.iconNote;
-    $("iconNote").classList.remove("hidden");
+/* ===== Draws all the text in the chosen language ===== */
+function render(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    if (!el.dataset.en) el.dataset.en = el.textContent.trim();
+    el.textContent = t(el.dataset.en);
+  });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.title = t(DATA.name) + " — " + t("Biodata");
+  $("tagline").textContent = t(DATA.tagline);
+  $("name").textContent = t(DATA.name);
+  $("headline").textContent = t(DATA.headline);
+  $("chips").innerHTML = DATA.chips.map(c => `<span class="chip">${esc(t(c))}</span>`).join("");
+  $("aboutText").textContent = t(DATA.about);
+  $("personalRows").innerHTML = rows(DATA.personal);
+  $("eduRows").innerHTML = rows(DATA.education);
+  $("jobRows").innerHTML = rows(DATA.job);
+  $("familyRows").innerHTML = rows(DATA.family);
+  $("updated").textContent = lang === "te" ? DATA.updated.replace("November", "నవంబర్") : DATA.updated;
+  if (clean(DATA.faith).length) $("faithRows").innerHTML = rows(DATA.faith);
+  else hideSection("faith");
+  if (clean(DATA.horoscope).length) $("horoRows").innerHTML = rows(DATA.horoscope);
+  else hideSection("horoscope");
+  const hasPrefList = DATA.preferenceList.length > 0;
+  if (clean(DATA.preferences).length || hasPrefList) {
+    $("prefRows").innerHTML = rows(DATA.preferences);
+    if (hasPrefList) $("prefList").innerHTML = DATA.preferenceList.map(p => `<li>${esc(t(p))}</li>`).join("");
+    else $("prefListWrap").classList.add("hidden");
+  } else hideSection("preferences");
+  if (verse) {
+    const useTe = lang === "te" && verse.te;
+    $("verseText").textContent = "\u201C" + (useTe ? verse.te : verse.text) + "\u201D";
+    $("verseRef").textContent = lang === "te" ? (verse.ref || "").replace(/^(.*) (\d+:\d+)$/, (m, b, n) => (BOOKS_TE[b] || b) + " " + n) : (verse.ref || "");
+    $("verse").classList.remove("hidden");
   }
-  $("contactRows").innerHTML = rows(contactRows);
-  let btns = "";
-  if (DATA.whatsapp.trim())
-    btns += brandBtn("whatsapp", `https://wa.me/${esc(DATA.whatsapp)}?text=${encodeURIComponent(DATA.whatsappMessage)}`, "WhatsApp", true);
-  if (DATA.contact.Phone && DATA.contact.Phone.trim())
-    btns += brandBtn("call", `tel:${esc(DATA.contact.Phone.replace(/\s/g,''))}`, "Call");
-  if (FATHER_PHONE.trim())
-    btns += brandBtn("father", `tel:${esc(FATHER_PHONE.replace(/\s/g,''))}`, "Call Father");
-  if (DATA.contact.Email && DATA.contact.Email.trim())
-    btns += brandBtn("email", `mailto:${esc(DATA.contact.Email)}?subject=Regarding%20biodata`, "Email");
-  if (DATA.linkedin && DATA.linkedin.trim())
-    btns += brandBtn("linkedin", esc(DATA.linkedin), "LinkedIn", true);
-  if (DATA.instagram && DATA.instagram.trim())
-    btns += brandBtn("instagram", esc(DATA.instagram), "Instagram", true);
-  $("contactActions").innerHTML = btns;
-} else {
-  hideSection("contact");
-  $("contactBtn").classList.add("hidden");
+  if (hasAlbum) {
+    $("albumActions").innerHTML = '<span class="point" aria-hidden="true">\u{1F449}</span>' +
+      brandBtn("photos", esc(DATA.albumLink), esc(DATA.albumLabel || "View full album"), true);
+  }
+
+  // Contact
+  const { note, ...contactRows } = DATA.contact;
+  const hasContact = clean(contactRows).length > 0 || DATA.whatsapp.trim() !== "";
+  if (hasContact) {
+    $("contactNote").textContent = t(note);
+    if (DATA.iconNote && DATA.iconNote.trim()) {
+      $("iconNote").textContent = t(DATA.iconNote);
+      $("iconNote").classList.remove("hidden");
+    }
+    $("contactRows").innerHTML = rows(contactRows);
+    let btns = "";
+    if (DATA.whatsapp.trim())
+      btns += brandBtn("whatsapp", `https://wa.me/${esc(DATA.whatsapp)}?text=${encodeURIComponent(t(DATA.whatsappMessage))}`, "WhatsApp", true);
+    if (DATA.contact.Phone && DATA.contact.Phone.trim())
+      btns += brandBtn("call", `tel:${esc(DATA.contact.Phone.replace(/\s/g,''))}`, "Call");
+    if (FATHER_PHONE.trim())
+      btns += brandBtn("father", `tel:${esc(FATHER_PHONE.replace(/\s/g,''))}`, "Call Father");
+    if (DATA.contact.Email && DATA.contact.Email.trim())
+      btns += brandBtn("email", `mailto:${esc(DATA.contact.Email)}?subject=Regarding%20biodata`, "Email");
+    if (DATA.linkedin && DATA.linkedin.trim())
+      btns += brandBtn("linkedin", esc(DATA.linkedin), "LinkedIn", true);
+    if (DATA.instagram && DATA.instagram.trim())
+      btns += brandBtn("instagram", esc(DATA.instagram), "Instagram", true);
+    $("contactActions").innerHTML = btns;
+  } else {
+    hideSection("contact");
+    $("contactBtn").classList.add("hidden");
+  }
 }
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  render();
+}));
+render();
 
 // Profile view counter (free CounterAPI v1, no sign-up).
 // The same browser is counted once every 12 hours. Open the page with ?nocount at the end of the link to view without counting.
