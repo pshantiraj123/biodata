@@ -176,10 +176,8 @@
   html[lang="te"] :is(h1,h2,h3){font-family:'Noto Serif Telugu','Playfair Display',serif;line-height:1.4}
   html[lang="te"] :is(.tagline,.verse span){letter-spacing:0}
 
-  /* ===== Finger shown on clickable photos ===== */
+  /* ===== Clickable photos ===== */
   .tap{position:relative;display:block;cursor:pointer}
-  .tap::after{content:"\1F446";position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:21px;pointer-events:none;z-index:3;animation:tap 1.4s ease-in-out infinite}
-  @keyframes tap{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.12)}}
   .tap .photo,.gallery .tap img{cursor:pointer;display:block}
   .tap:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:16px}
   .point{display:inline-block;font-size:24px;align-self:center;animation:point 1s ease-in-out infinite}
@@ -194,9 +192,25 @@
   .verse p,.verse span,.verse::before{color:var(--accent)}
   html[data-shape="arch"] .photo{border-radius:999px 999px 20px 20px}
   html[data-shape="circle"] .photo{aspect-ratio:1;border-radius:50%}
-  html[data-shape="circle"] .photo-wrap::after{right:12%;bottom:6%}
   html[data-card="side"] .card{border-top-width:1px;border-left:6px solid var(--sec,var(--accent))}
   html[data-card="frame"] .card{border:2px solid var(--sec,var(--accent));border-radius:26px}
+
+  /* ===== Colour blinks (change the seconds to make them faster or slower) ===== */
+  @keyframes textColors{0%,100%{color:#c0185a}20%{color:#6b21a8}40%{color:#1d4ed8}60%{color:#0f766e}80%{color:#b45309}}
+  @keyframes fillColors{0%,100%{background:#c0185a;border-color:#c0185a}20%{background:#6b21a8;border-color:#6b21a8}40%{background:#1d4ed8;border-color:#1d4ed8}60%{background:#0f766e;border-color:#0f766e}80%{background:#b45309;border-color:#b45309}}
+  @keyframes glow{0%,100%{box-shadow:0 0 22px 4px #ec4899}25%{box-shadow:0 0 22px 4px #8b5cf6}50%{box-shadow:0 0 22px 4px #0ea5e9}75%{box-shadow:0 0 22px 4px #f59e0b}}
+  @keyframes softBlink{0%,100%{opacity:1}50%{opacity:.55}}
+  .hero h1{animation:fadeUp .8s ease .15s both,textColors 6s linear 1s infinite}
+  .hero .tagline{animation:textColors 4s linear infinite,softBlink 2s ease-in-out infinite}
+  .hero .photo{animation:float 5s ease-in-out infinite,glow 5s linear infinite}
+  .hero .chip{color:#fff;animation:fillColors 5s linear infinite,softBlink 2.5s ease-in-out infinite}
+  .hero .chip:nth-child(2){animation-delay:-1s,-.6s}
+  .hero .chip:nth-child(3){animation-delay:-2s,-1.2s}
+  .hero .chip:nth-child(4){animation-delay:-3s,-1.8s}
+  #contactBtn{animation:fillColors 5s linear infinite}
+  section h2{animation:textColors 6s linear infinite}
+  section h2::after{animation:fillColors 3s linear infinite}
+  .verse::before{animation:textColors 4s linear infinite}
 
   /* Respect people who turn animations off in their device settings */
   @media (prefers-reduced-motion:reduce){
@@ -207,7 +221,7 @@
   @media print{
     .reveal{opacity:1!important;transform:none!important}
     .progress{display:none}
-    .tap::after,.point,.lang{display:none!important}
+    .point,.lang{display:none!important}
     .hero{animation:none;background:none}
     .photo{animation:none}
   }
@@ -459,7 +473,7 @@ const DATA = {
   ],
   // Paste your Google Photos shared-album link here (e.g. https://photos.app.goo.gl/xxxx). "" hides the button.
   albumLink: "https://photos.app.goo.gl/wtFUVy3qtHNxc5fr9",
-  albumLabel: "Tap to see more Photos :-",
+  albumLabel: "View to see more Photos :-",
 
   contact: {
     note: "Serious proposals only. Please reach out directly.",
