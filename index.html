@@ -71,7 +71,7 @@
   .grid .card h3{margin-bottom:14px}
   dl.rows{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;font-size:15px}
   dl.rows dt{color:var(--muted)}
-  dl.rows dd{font-weight:500}
+  dl.rows dd{font-weight:500;white-space:pre-line}
   .about{font-size:16.5px;color:#41352f;white-space:pre-line}
   ul.list{padding-left:20px}
   ul.list li{margin:6px 0}
@@ -185,6 +185,18 @@
   .point{display:inline-block;font-size:24px;align-self:center;animation:point 1s ease-in-out infinite}
   @keyframes point{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
   .lightbox.single .lb-nav{display:none}
+
+  /* ===== Changing looks (a new one on every refresh) ===== */
+  nav{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+  .hero{background-image:linear-gradient(120deg,var(--bg),var(--accent-soft),var(--warm),var(--bg))}
+  .progress{background:linear-gradient(90deg,var(--accent),var(--gold))}
+  .verse{background:linear-gradient(180deg,var(--warm),var(--bg));border-color:var(--line)}
+  .verse p,.verse span,.verse::before{color:var(--accent)}
+  html[data-shape="arch"] .photo{border-radius:999px 999px 20px 20px}
+  html[data-shape="circle"] .photo{aspect-ratio:1;border-radius:50%}
+  html[data-shape="circle"] .photo-wrap::after{right:12%;bottom:6%}
+  html[data-card="side"] .card{border-top-width:1px;border-left:6px solid var(--sec,var(--accent))}
+  html[data-card="frame"] .card{border:2px solid var(--sec,var(--accent));border-radius:26px}
 
   /* Respect people who turn animations off in their device settings */
   @media (prefers-reduced-motion:reduce){
@@ -429,7 +441,10 @@ const DATA = {
     "Location": ""
   },
   preferenceList: [
-    // "Kind, family-oriented and well-mannered",
+    "A believer in Jesus Christ",
+    "Kind, respectful and family-oriented",
+    "Honest and understanding",
+    "Ready to grow together and support each other"
   ],
 
   // Add photos to the images folder, then list them here.
@@ -456,13 +471,17 @@ const DATA = {
   linkedin: "https://www.linkedin.com/in/pshantiraj123",   // set to "" to hide the button
   instagram: "https://www.instagram.com/shantiraj_5512",   // set to "" to hide the button
   iconNote: "Tap any icon below to reach me directly",   // note shown above the contact icons. "" hides it
-  updated: "November 2026"
+  updated: "December 2026"
 };
 
 /* ================= TELUGU TRANSLATIONS =================
    Format: "English text": "Telugu text". If you change any English text in DATA,
    change the matching left side here too, otherwise it stays in English. */
 const TE = {
+  "A believer in Jesus Christ": "యేసుక్రీస్తును విశ్వసించే వ్యక్తి",
+  "Kind, respectful and family-oriented": "దయ, గౌరవం, కుటుంబానికి ప్రాధాన్యమిచ్చే స్వభావం",
+  "Honest and understanding": "నిజాయితీ, అవగాహన కలిగి ఉండటం",
+  "Ready to grow together and support each other": "కలిసి ఎదుగుతూ, ఒకరికొకరు అండగా నిలిచే మనసు",
   "About": "నా గురించి",
   "Personal": "వ్యక్తిగతం",
   "Education & Career": "విద్య & ఉద్యోగం",
@@ -711,7 +730,7 @@ function render(){
   $("eduRows").innerHTML = rows(DATA.education);
   $("jobRows").innerHTML = rows(DATA.job);
   $("familyRows").innerHTML = rows(DATA.family);
-  $("updated").textContent = lang === "te" ? DATA.updated.replace("November", "నవంబర్") : DATA.updated;
+  $("updated").textContent = lang === "te" ? DATA.updated.replace("November", "నవంబర్").replace("December", "డిసెంబర్") : DATA.updated;
   if (clean(DATA.faith).length) $("faithRows").innerHTML = rows(DATA.faith);
   else hideSection("faith");
   if (clean(DATA.horoscope).length) $("horoRows").innerHTML = rows(DATA.horoscope);
@@ -768,6 +787,35 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   render();
 }));
 render();
+
+// A new look on every refresh. Add or edit looks here. Open with ?theme=0 to ?theme=5 to see a particular one.
+(function(){
+  const LOOKS = [
+    // accent, soft, background, warm, gold, shape, card, section colours
+    ["#9b2335","#f6e3e5","#fdf8f3","#fbefd8","#a67c1f","round","top",   ["#9b2335","#1d6fa5","#2e7d5b","#b35c10"]],
+    ["#1f4e99","#e1eafa","#f6f9ff","#e8f4ff","#9a7418","arch","side",   ["#1f4e99","#0e7490","#4338ca","#1d6fa5"]],
+    ["#1d6b4a","#dcf0e6","#f5fbf7","#f4f3d9","#8a6d1f","circle","top",  ["#1d6b4a","#0f766e","#4d7c0f","#166534"]],
+    ["#6b2d8f","#efe2f7","#fbf7fd","#fde9f3","#a67c1f","arch","frame",  ["#6b2d8f","#a21caf","#4c1d95","#9d174d"]],
+    ["#b4451f","#fce6da","#fffaf5","#fff0c9","#9a6a12","round","side",  ["#b4451f","#be123c","#92400e","#9f1239"]],
+    ["#a8285c","#fbe0ea","#fff7fa","#e6f5f5","#a67c1f","circle","frame",["#a8285c","#0f766e","#7e22ce","#be185d"]]
+  ];
+  let i = parseInt(new URLSearchParams(location.search).get("theme"), 10);
+  if (!(i >= 0 && i < LOOKS.length)) {
+    let last = -1;
+    try { last = parseInt(localStorage.getItem("lastLook"), 10); } catch (e) {}
+    i = Math.floor(Math.random() * LOOKS.length);
+    if (i === last) i = (i + 1) % LOOKS.length;   // never the same look twice in a row
+  }
+  try { localStorage.setItem("lastLook", String(i)); } catch (e) {}
+  const [accent, soft, bg, warm, gold, shape, card, secs] = LOOKS[i];
+  const root = document.documentElement;
+  Object.entries({"--accent":accent,"--accent-soft":soft,"--bg":bg,"--warm":warm,"--gold":gold})
+    .forEach(([k, v]) => root.style.setProperty(k, v));
+  root.dataset.shape = shape;
+  root.dataset.card = card;
+  document.querySelectorAll("main section").forEach((s, n) => s.style.setProperty("--sec", secs[n % secs.length]));
+  document.querySelector('meta[name="theme-color"]').content = accent;
+})();
 
 // Profile view counter (free CounterAPI v1, no sign-up).
 // The same browser is counted once every 12 hours. Open the page with ?nocount at the end of the link to view without counting.
