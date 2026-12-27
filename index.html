@@ -195,6 +195,12 @@
   html[data-card="side"] .card{border-top-width:1px;border-left:6px solid var(--sec,var(--accent))}
   html[data-card="frame"] .card{border:2px solid var(--sec,var(--accent));border-radius:26px}
 
+  html[data-shape="leaf"] .photo{border-radius:90px 16px 90px 16px}
+  html[data-shape="oval"] .photo{border-radius:50%}
+  html[data-card="double"] .card{border:6px double var(--sec,var(--accent))}
+  html[data-card="dashed"] .card{border:2px dashed var(--sec,var(--accent))}
+  html[data-card="shadow"] .card{border-width:1px;box-shadow:8px 8px 0 color-mix(in srgb,var(--sec,var(--accent)) 28%,transparent)}
+
   /* ===== Colour blinks (change the seconds to make them faster or slower) ===== */
   @keyframes textColors{0%,100%{color:#c0185a}20%{color:#6b21a8}40%{color:#1d4ed8}60%{color:#0f766e}80%{color:#b45309}}
   @keyframes fillColors{0%,100%{background:#c0185a;border-color:#c0185a}20%{background:#6b21a8;border-color:#6b21a8}40%{background:#1d4ed8;border-color:#1d4ed8}60%{background:#0f766e;border-color:#0f766e}80%{background:#b45309;border-color:#b45309}}
@@ -203,7 +209,7 @@
   .hero h1{animation:fadeUp .8s ease .15s both,textColors 6s linear 1s infinite}
   .hero .tagline{animation:textColors 4s linear infinite,softBlink 2s ease-in-out infinite}
   .hero .photo{animation:float 5s ease-in-out infinite,glow 5s linear infinite}
-  .hero .chip{color:#fff;animation:fillColors 5s linear infinite,softBlink 2.5s ease-in-out infinite}
+  .hero .chip{background:var(--accent);color:#fff;animation:fillColors 5s linear infinite,softBlink 2.5s ease-in-out infinite}
   .hero .chip:nth-child(2){animation-delay:-1s,-.6s}
   .hero .chip:nth-child(3){animation-delay:-2s,-1.2s}
   .hero .chip:nth-child(4){animation-delay:-3s,-1.8s}
@@ -211,6 +217,13 @@
   section h2{animation:textColors 6s linear infinite}
   section h2::after{animation:fillColors 3s linear infinite}
   .verse::before{animation:textColors 4s linear infinite}
+
+  /* ===== Soft background name (raise opacity to make it darker) ===== */
+  .watermark{position:fixed;inset:-25%;z-index:5;pointer-events:none;overflow:hidden;opacity:.055;transform:rotate(-18deg);display:flex;flex-direction:column;justify-content:space-around;color:var(--accent);font:italic 500 clamp(30px,5vw,52px) 'Playfair Display','Noto Serif Telugu',serif;white-space:nowrap}
+  .watermark div{display:flex;gap:2.6em}
+  .watermark div:nth-child(even){margin-left:-3.6em}
+  .hero .photo,.gallery img{position:relative;z-index:6}
+  @media print{.watermark{display:none}.hero .chip{background:none;border:1px solid var(--accent);color:var(--accent);opacity:1}}
 
   /* Respect people who turn animations off in their device settings */
   @media (prefers-reduced-motion:reduce){
@@ -243,6 +256,8 @@
 </style>
 </head>
 <body>
+
+<div class="watermark" id="watermark" aria-hidden="true"></div>
 
 <nav>
   <div class="wrap">
@@ -426,6 +441,9 @@ const DATA = {
     "Baptism": ""
   },
 
+  // Faint words written across the background. [] hides them.
+  watermark: ["Shanti Raj"],
+
   // Bible verses (KJV). One is picked at random on every refresh.
   // Add or remove lines freely. Set verses: [] to hide the banner.
   verses: [
@@ -509,6 +527,7 @@ const DATA = {
    Format: "English text": "Telugu text". If you change any English text in DATA,
    change the matching left side here too, otherwise it stays in English. */
 const TE = {
+  "Shanti Raj": "శాంతి రాజ్",
   "Monthly income": "నెలవారీ ఆదాయం",
   "Up to ₹ 1 Lakh": "₹ 1 లక్ష వరకు",
   "A believer in Jesus Christ": "యేసుక్రీస్తును విశ్వసించే వ్యక్తి",
@@ -745,6 +764,9 @@ $("shareBtn").addEventListener("click", async () => {
 
 /* ===== Draws all the text in the chosen language ===== */
 function render(){
+  const words = DATA.watermark || [];
+  $("watermark").innerHTML = words.length ? Array.from({length: 9}, (_, r) =>
+    "<div>" + Array.from({length: 8}, (_, c) => "<span>" + esc(t(words[(r + c) % words.length])) + "</span>").join("") + "</div>").join("") : "";
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => {
     if (!el.dataset.en) el.dataset.en = el.textContent.trim();
@@ -819,7 +841,7 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
 }));
 render();
 
-// A new look on every refresh. Add or edit looks here. Open with ?theme=0 to ?theme=5 to see a particular one.
+// A new look on every refresh. Add or edit looks here. Open with ?theme=0 to ?theme=11 to see a particular one.
 (function(){
   const LOOKS = [
     // accent, soft, background, warm, gold, shape, card, section colours
@@ -828,7 +850,13 @@ render();
     ["#1d6b4a","#dcf0e6","#f5fbf7","#f4f3d9","#8a6d1f","circle","top",  ["#1d6b4a","#0f766e","#4d7c0f","#166534"]],
     ["#6b2d8f","#efe2f7","#fbf7fd","#fde9f3","#a67c1f","arch","frame",  ["#6b2d8f","#a21caf","#4c1d95","#9d174d"]],
     ["#b4451f","#fce6da","#fffaf5","#fff0c9","#9a6a12","round","side",  ["#b4451f","#be123c","#92400e","#9f1239"]],
-    ["#a8285c","#fbe0ea","#fff7fa","#e6f5f5","#a67c1f","circle","frame",["#a8285c","#0f766e","#7e22ce","#be185d"]]
+    ["#a8285c","#fbe0ea","#fff7fa","#e6f5f5","#a67c1f","circle","frame",["#a8285c","#0f766e","#7e22ce","#be185d"]],
+    ["#0f6e75","#d7f0f1","#f4fcfc","#e8f6e4","#8a6d1f","leaf","shadow", ["#0f6e75","#0369a1","#047857","#155e75"]],
+    ["#7a4a12","#f5e8d3","#fdfaf3","#f9efd0","#8a6410","oval","double", ["#7a4a12","#92400e","#854d0e","#9a3412"]],
+    ["#3b3f98","#e4e5fa","#f7f7ff","#fbe8f4","#8a6d1f","leaf","dashed", ["#3b3f98","#6d28d9","#1d4ed8","#9d174d"]],
+    ["#9f1239","#fde2e7","#fff6f7","#ffedd5","#9a6a12","arch","double", ["#9f1239","#b91c1c","#a21caf","#9a3412"]],
+    ["#256029","#e0f2df","#f7fcf5","#fef6d8","#8a6d1f","oval","shadow", ["#256029","#0f766e","#3f6212","#1e40af"]],
+    ["#334155","#e2e8f0","#f8fafc","#fdf0dc","#8a6410","round","dashed",["#334155","#1e40af","#0f766e","#7c2d12"]]
   ];
   let i = parseInt(new URLSearchParams(location.search).get("theme"), 10);
   if (!(i >= 0 && i < LOOKS.length)) {
