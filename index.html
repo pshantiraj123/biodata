@@ -11,7 +11,7 @@
      If you rename the repo or use a custom domain, update the two https:// addresses. -->
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Shanti Raj P — Biodata">
-<meta property="og:description" content="Software Engineer, 28 years, Hyderabad. View full biodata, photos and contact details.">
+<meta property="og:description" content="Software Engineer, Hyderabad. View full biodata, photos and contact details.">
 <meta property="og:image" content="https://pshantiraj123.github.io/biodata/images/profile.jpg">
 <meta property="og:url" content="https://pshantiraj123.github.io/biodata/">
 <meta name="twitter:card" content="summary_large_image">
@@ -247,6 +247,7 @@
 <nav>
   <div class="wrap">
     <div class="links">
+      <a href="#gallery" data-i18n>Photos</a>
       <a href="#about" data-i18n>About</a>
       <a href="#personal" data-i18n>Personal</a>
       <a href="#education" data-i18n>Education &amp; Career</a>
@@ -254,7 +255,6 @@
       <a href="#faith" data-i18n>Faith</a>
       <a href="#horoscope" data-i18n>Horoscope</a>
       <a href="#preferences" data-i18n>Preferences</a>
-      <a href="#gallery" data-i18n>Photos</a>
       <a href="#contact" data-i18n>Contact</a>
     </div>
     <div class="lang" role="group" aria-label="Language">
@@ -289,6 +289,11 @@
 </div>
 
 <main class="wrap">
+  <section id="gallery"><h2 data-i18n>Photos</h2>
+    <div class="gallery" id="galleryGrid"></div>
+    <div class="actions" style="margin-top:18px" id="albumActions"></div>
+  </section>
+
   <section id="about"><h2 data-i18n>About Me</h2><div class="card"><p class="about" id="aboutText"></p></div></section>
 
   <section id="personal"><h2 data-i18n>Personal Details</h2><div class="card"><dl class="rows" id="personalRows"></dl></div></section>
@@ -313,11 +318,6 @@
         <ul class="list" id="prefList"></ul>
       </div>
     </div>
-  </section>
-
-  <section id="gallery"><h2 data-i18n>Photos</h2>
-    <div class="gallery" id="galleryGrid"></div>
-    <div class="actions" style="margin-top:18px" id="albumActions"></div>
   </section>
 
   <section id="contact"><h2 data-i18n>Contact</h2>
@@ -351,12 +351,29 @@
    ====================================================== */
 const FATHER_PHONE = "+91 99083 13398";   // father's direct number (used in Family and Contact)
 
+const JOINING_DATE = "2022-03-24";   // date of joining (YYYY-MM-DD). Experience counts up from this automatically.
+const EXP = (function(){
+  const [y, m, d] = JOINING_DATE.split("-").map(Number), now = new Date();
+  let months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+  if (now.getDate() < d) months--;          // count only completed months
+  months = Math.max(0, months);
+  return { y: Math.floor(months / 12), m: months % 12 };
+})();
+const count = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+const BIRTH_DATE = "1998-06-30";   // date of birth (YYYY-MM-DD). Age goes up on every birthday.
+const AGE = (function(){
+  const [y, m, d] = BIRTH_DATE.split("-").map(Number), now = new Date();
+  const beforeBirthday = now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d);
+  return now.getFullYear() - y - (beforeBirthday ? 1 : 0);
+})();
+
 const DATA = {
   tagline: "✝ Biodata",
   name: "Shanti Raj P",
   headline: "Software professional who loves travel, family time and good food.",
   photo: "images/profile.jpg",
-  chips: ["28 years", "5'7\"", "SC- Madiga (Christian)", "Kurnool"],
+  chips: [AGE + " years", "5'7\"", "SC- Madiga (Christian)", "Kurnool"],
 
   about:
 `I am a simple, caring, and family-oriented person who values honesty, respect, and understanding. I enjoy spending quality time with my family and friends, learning new things, and exploring new places. I believe in maintaining a positive attitude and supporting the people I care about. I aspire to build a happy, peaceful, and successful life with a loving and understanding partner.`,
@@ -364,7 +381,7 @@ const DATA = {
   personal: {
     "Full name": "Pare Shanti Raj",
     "Date of birth": "30 June 1998",
-    "Age": "28 years",
+    "Age": AGE + " years",
     "Height": "5 ft 7 in",
     "Marital status": "Unmarried",
     "Religion / Caste": "Hindu / SC- Madiga (Christian)",
@@ -372,7 +389,7 @@ const DATA = {
     "Languages known": "Telugu, English, Hindi",
     "Diet": "Vegetarian and Non-vegetarian",
     "Habits": "Non-smoker, non-drinker",
-    "Permanent Address": "Thimmamdoddi Village, C Belagal Mandal, Kurnool Dist - 518462",
+    "Permanent Address": "Thimmamdoddi Village, Kurnool District",
     "Current city": "Hyderabad, Telangana"
   },
 
@@ -385,7 +402,7 @@ const DATA = {
     "Occupation": "Software Engineer",
     "Company": "Xoriant-KPMG",
     "Work location": "Hyderabad",
-    "Experience": "4.8+ years",
+    "Experience": count(EXP.y, "year", "years") + (EXP.m ? " " + count(EXP.m, "month", "months") : ""),
     "Annual income": "₹ 12.5 LPA",
     "Monthly income": "Up to ₹ 1 Lakh"
   },
@@ -492,6 +509,8 @@ const DATA = {
    Format: "English text": "Telugu text". If you change any English text in DATA,
    change the matching left side here too, otherwise it stays in English. */
 const TE = {
+  "Monthly income": "నెలవారీ ఆదాయం",
+  "Up to ₹ 1 Lakh": "₹ 1 లక్ష వరకు",
   "A believer in Jesus Christ": "యేసుక్రీస్తును విశ్వసించే వ్యక్తి",
   "Kind, respectful and family-oriented": "దయ, గౌరవం, కుటుంబానికి ప్రాధాన్యమిచ్చే స్వభావం",
   "Honest and understanding": "నిజాయితీ, అవగాహన కలిగి ఉండటం",
@@ -525,7 +544,6 @@ const TE = {
   "Biodata": "బయోడేటా",
   "Marriage biodata of": "వివాహ బయోడేటా:",
   "Software professional who loves travel, family time and good food.": "ప్రయాణాలు, కుటుంబంతో గడపడం, మంచి భోజనాన్ని ఇష్టపడే సాఫ్ట్‌వేర్ ప్రొఫెషనల్.",
-  "28 years": "28 సంవత్సరాలు",
   "5'7\"": "5'7\"",
   "SC- Madiga (Christian)": "SC- మాదిగ (క్రైస్తవ)",
   "Kurnool": "కర్నూలు",
@@ -549,7 +567,7 @@ const TE = {
   "Habits": "అలవాట్లు",
   "Non-smoker, non-drinker": "ధూమపానం, మద్యపానం అలవాటు లేదు",
   "Permanent Address": "శాశ్వత చిరునామా",
-  "Thimmamdoddi Village, C Belagal Mandal, Kurnool Dist - 518462": "తిమ్మందొడ్డి గ్రామం, సి. బెళగల్ మండలం, కర్నూలు జిల్లా - 518462",
+  "Thimmamdoddi Village, Kurnool District": "తిమ్మందొడ్డి గ్రామం, కర్నూలు జిల్లా",
   "Current city": "ప్రస్తుత నివాసం",
   "Hyderabad, Telangana": "హైదరాబాద్, తెలంగాణ",
   "Highest degree": "అత్యున్నత విద్యార్హత",
@@ -563,11 +581,8 @@ const TE = {
   "Work location": "పని చేసే ప్రదేశం",
   "Hyderabad": "హైదరాబాద్",
   "Experience": "అనుభవం",
-  "4.8+ years": "4.8+ సంవత్సరాలు",
   "Annual income": "వార్షిక ఆదాయం",
   "₹ 12.5 LPA": "₹ 12.5 లక్షలు",
-  "Monthly income": "నెలవారీ ఆదాయం",
-  "Up to ₹ 1 Lakh": "₹ 1 లక్ష వరకు",
   "Father": "తండ్రి",
   "Mr. Ashirvadam (Agriculturist)": "శ్రీ ఆశీర్వాదం (రైతు)",
   "Mother": "తల్లి",
@@ -596,7 +611,7 @@ const TE = {
   "Email": "ఈమెయిల్",
   "Serious proposals only. Please reach out directly.": "గంభీరమైన సంబంధాలు మాత్రమే. దయచేసి నేరుగా సంప్రదించండి.",
   "Tap any icon below to reach me directly": "నన్ను నేరుగా సంప్రదించడానికి కింది ఐకాన్‌ను నొక్కండి",
-  "View to see more Photos :-": "మరిన్ని ఫోటోలు చూడండి",
+  "Tap to see more Photos :-": "మరిన్ని ఫోటోలు చూడండి",
   "View full album": "పూర్తి ఆల్బమ్ చూడండి",
   "Call": "కాల్ చేయండి",
   "Call Father": "నాన్నకు కాల్ చేయండి",
@@ -604,6 +619,8 @@ const TE = {
   "Add photo": "ఫోటో జోడించండి",
   "Namaste, I saw the biodata and would like to connect.": "నమస్తే, బయోడేటా చూశాను. మీతో మాట్లాడాలనుకుంటున్నాము."
 };
+TE[AGE + " years"] = AGE + " సంవత్సరాలు";
+TE[DATA.job.Experience] = count(EXP.y, "సంవత్సరం", "సంవత్సరాలు") + (EXP.m ? " " + count(EXP.m, "నెల", "నెలలు") : "");
 TE[DATA.about] = "నేను నిజాయితీ, గౌరవం మరియు పరస్పర అవగాహనకు విలువనిచ్చే సాదాసీదా, శ్రద్ధగల, కుటుంబానికి ప్రాధాన్యమిచ్చే వ్యక్తిని. కుటుంబం, స్నేహితులతో సమయం గడపడం, కొత్త విషయాలు నేర్చుకోవడం, కొత్త ప్రదేశాలు చూడడం నాకు ఇష్టం. సానుకూల దృక్పథంతో ఉంటూ, నాకు ముఖ్యమైన వారికి అండగా నిలవాలని నమ్ముతాను. ప్రేమ, అవగాహన ఉన్న జీవిత భాగస్వామితో సంతోషకరమైన, ప్రశాంతమైన, విజయవంతమైన జీవితాన్ని నిర్మించుకోవాలని ఆశిస్తున్నాను.";
 TE[DATA.family.Siblings] = "మా కుటుంబంలో నేనే పెద్దవాడిని. నాకు వివాహమైన ఒక చెల్లెలు, మెకానిక్ గ్యారేజీలో పనిచేస్తున్న అవివాహితుడైన తమ్ముడు, ఇంటర్మీడియట్ చదువుతున్న అవివాహిత చెల్లెలు ఉన్నారు.";
 // Bible book names. Verse text stays in English unless you add te: "..." to a verse (copy it from your Telugu Bible).
