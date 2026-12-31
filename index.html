@@ -768,24 +768,20 @@ $("shareBtn").addEventListener("click", async () => {
   } catch (err) { /* user cancelled sharing */ }
 });
 
-// Private PDF: explain the password requirement and let visitors request it.
-$("pdfBtn").addEventListener("click", function(e) {
+// Private PDF password request
+$("pdfBtn").addEventListener("click", function (e) {
   e.preventDefault();
-  if (!DATA.privatePdf) return;
-
   const choice = confirm(
     "This is a private, password-protected document.\n\n" +
     "Please request the password from the owner first.\n\n" +
     "OK = I already have the password. Open PDF.\n" +
     "Cancel = Request password through WhatsApp."
   );
-
   if (choice) {
     window.open(DATA.privatePdf, "_blank", "noopener");
   } else {
     const message = encodeURIComponent(
-      "Hello Shanti Raj, I viewed your biodata. " +
-      "I would like to request the password to open your private biodata PDF. Thank you."
+      "Hello Shanti Raj, I viewed your biodata. I would like to request the password to open your private biodata PDF. Thank you."
     );
     window.open("https://wa.me/" + DATA.whatsapp + "?text=" + message, "_blank", "noopener");
   }
