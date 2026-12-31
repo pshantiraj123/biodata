@@ -291,7 +291,7 @@
         <a class="btn" id="contactBtn" href="#contact" data-i18n>Contact Family</a>
         <button class="btn ghost" onclick="window.print()" data-i18n>Download as PDF</button>
         <button class="btn ghost" id="shareBtn" data-i18n>Share</button>
-        <a class="btn ghost hidden" id="pdfBtn" target="_blank" rel="noopener" data-i18n>🔒 Private PDF</a>
+        <a class="btn ghost hidden" id="pdfBtn" href="#" data-i18n>🔒 Private PDF</a>
       </div>
     </div>
   </div>
@@ -766,6 +766,29 @@ $("shareBtn").addEventListener("click", async () => {
     b.textContent = t("Link copied!");
     setTimeout(() => { b.textContent = t("Share"); }, 2000);
   } catch (err) { /* user cancelled sharing */ }
+});
+
+// Private PDF: explain the password requirement and let visitors request it.
+$("pdfBtn").addEventListener("click", function(e) {
+  e.preventDefault();
+  if (!DATA.privatePdf) return;
+
+  const choice = confirm(
+    "This is a private, password-protected document.\n\n" +
+    "Please request the password from the owner first.\n\n" +
+    "OK = I already have the password. Open PDF.\n" +
+    "Cancel = Request password through WhatsApp."
+  );
+
+  if (choice) {
+    window.open(DATA.privatePdf, "_blank", "noopener");
+  } else {
+    const message = encodeURIComponent(
+      "Hello Shanti Raj, I viewed your biodata. " +
+      "I would like to request the password to open your private biodata PDF. Thank you."
+    );
+    window.open("https://wa.me/" + DATA.whatsapp + "?text=" + message, "_blank", "noopener");
+  }
 });
 
 /* ===== Draws all the text in the chosen language ===== */
