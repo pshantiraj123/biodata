@@ -793,7 +793,7 @@ function render(){
   $("eduRows").innerHTML = rows(DATA.education);
   $("jobRows").innerHTML = rows(DATA.job);
   $("familyRows").innerHTML = rows(DATA.family);
-  $("updated").textContent = lang === "te" ? DATA.updated.replace("November", "నవంబర్").replace("December", "డిసెంబర్") : DATA.updated;
+  $("updated").textContent = lang === "te" ? DATA.updated.replace(/January|February|March|April|May|June|July|August|September|October|November|December/, m => ({January:"జనవరి",February:"ఫిబ్రవరి",March:"మార్చి",April:"ఏప్రిల్",May:"మే",June:"జూన్",July:"జూలై",August:"ఆగస్టు",September:"సెప్టెంబర్",October:"అక్టోబర్",November:"నవంబర్",December:"డిసెంబర్"})[m]) : DATA.updated;
   if (clean(DATA.faith).length) $("faithRows").innerHTML = rows(DATA.faith);
   else hideSection("faith");
   if (clean(DATA.horoscope).length) $("horoRows").innerHTML = rows(DATA.horoscope);
