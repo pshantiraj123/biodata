@@ -40,6 +40,13 @@
   .btn.ghost{background:transparent;color:var(--sec,var(--accent))}
   .btn:hover{opacity:.9}
 
+  /* Highlighted employee-proof link inside the Profession card */
+  .employee-proof-wrap{margin-top:18px}
+  .employee-proof{display:inline-flex;align-items:center;gap:9px;padding:11px 17px;border:1px solid #d6a53d;border-radius:12px;background:linear-gradient(135deg,#fff6d9,#ffedb0);color:#7b3d00;text-decoration:none;font-weight:800;box-shadow:0 5px 16px rgba(180,125,20,.16);animation:blink 1.4s ease-in-out infinite}
+  .employee-proof:hover{background:#ffe49a;transform:translateY(-1px)}
+  .employee-proof .proof-tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:#8b4b08;color:#fff}
+  @media(prefers-reduced-motion:reduce){.employee-proof{animation:none}}
+
   .hero{padding:48px 0 32px}
   .hero .wrap{display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:center}
   .photo{width:100%;aspect-ratio:4/5;border-radius:20px;object-fit:cover;background:var(--accent-soft);border:6px solid #fff;box-shadow:0 12px 32px rgba(80,40,30,.15)}
@@ -247,6 +254,64 @@
     dl.rows{grid-template-columns:120px 1fr}
   }
 
+  /* ===== Redesigned navigation ===== */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(255,250,247,.94);
+    border-bottom:1px solid rgba(155,35,53,.14);
+    box-shadow:0 8px 24px rgba(62,35,28,.07);
+    backdrop-filter:blur(16px);
+  }
+  nav .wrap{
+    max-width:1180px;min-height:76px;height:auto;
+    display:flex;align-items:center;gap:22px;padding-top:10px;padding-bottom:10px;
+    overflow:visible;
+  }
+  .nav-brand{
+    display:flex;align-items:center;gap:10px;flex:none;
+    color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:.01em;
+  }
+  .nav-brand-mark{
+    width:40px;height:40px;display:grid;place-items:center;border-radius:14px;
+    color:#fff;background:linear-gradient(135deg,var(--accent),#c46a56);
+    box-shadow:0 5px 13px rgba(155,35,53,.22);font-family:'Playfair Display',serif;font-size:18px;
+  }
+  .nav-brand-name{font-size:14px;line-height:1.2;white-space:nowrap}
+  .nav-brand-name small{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+  nav .links{
+    flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+    overflow-x:auto;white-space:nowrap;padding:7px 2px;scrollbar-width:none;
+    overscroll-behavior-x:contain;
+  }
+  nav .links::-webkit-scrollbar{display:none}
+  nav .links a{
+    flex:none;position:relative;padding:9px 12px;border-radius:999px;
+    color:#665750;font-size:12px;font-weight:600;text-decoration:none;
+    transition:background .2s ease,color .2s ease,transform .2s ease;
+  }
+  nav .links a::after{display:none}
+  nav .links a:hover{background:var(--accent-soft);color:var(--accent);transform:translateY(-1px)}
+  nav .links a.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(155,35,53,.2)}
+  nav .lang{flex:none;border:1px solid rgba(155,35,53,.22);background:#fff;padding:3px}
+  nav .lang button{padding:6px 9px;border-radius:999px;font-size:11px}
+  nav .lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  @media(max-width:900px){
+    nav .wrap{gap:12px}
+    .nav-brand-name{display:none}
+    nav .links a{padding:8px 10px}
+  }
+  @media(max-width:600px){
+    nav .wrap{min-height:unset;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;padding:8px 14px}
+    .nav-brand{grid-column:1;grid-row:1}
+    .nav-brand-mark{width:36px;height:36px;border-radius:12px}
+    .nav-brand-name{display:block;font-size:12px}
+    .nav-brand-name small{font-size:9px}
+    nav .lang{grid-column:2;grid-row:1;justify-self:end}
+    nav .links{grid-column:1/-1;grid-row:2;width:100%;gap:5px;padding:3px 0 2px}
+    nav .links a{font-size:11px;padding:7px 11px}
+  }
+  @media(prefers-reduced-motion:reduce){nav .links a{transition:none}}
+
   @media print{
     nav,.actions,.lightbox,footer .noprint{display:none!important}
     body{background:#fff}
@@ -259,9 +324,13 @@
 
 <div class="watermark" id="watermark" aria-hidden="true"></div>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="wrap">
-    <div class="links">
+    <a class="nav-brand" href="#" aria-label="Back to top">
+      <span class="nav-brand-mark" aria-hidden="true">SR</span>
+      <span class="nav-brand-name">Shanti Raj P<small>Personal Biodata</small></span>
+    </a>
+    <div class="links" aria-label="Biodata sections">
       <a href="#gallery" data-i18n>Photos</a>
       <a href="#about" data-i18n>About</a>
       <a href="#personal" data-i18n>Personal</a>
@@ -291,7 +360,6 @@
         <a class="btn" id="contactBtn" href="#contact" data-i18n>Contact Family</a>
         <button class="btn ghost" onclick="window.print()" data-i18n>Download as PDF</button>
         <button class="btn ghost" id="shareBtn" data-i18n>Share</button>
-        <a class="btn ghost hidden" id="pdfBtn" href="#" data-i18n>🔒 Private PDF</a>
       </div>
     </div>
   </div>
@@ -317,7 +385,13 @@
   <section id="education"><h2 data-i18n>Education &amp; Career</h2>
     <div class="grid">
       <div class="card"><h3 data-i18n>Education</h3><dl class="rows" id="eduRows"></dl></div>
-      <div class="card"><h3 data-i18n>Profession</h3><dl class="rows" id="jobRows"></dl></div>
+      <div class="card"><h3 data-i18n>Profession</h3><dl class="rows" id="jobRows"></dl>
+        <div class="employee-proof-wrap hidden" id="employeeProofWrap">
+          <a class="employee-proof" id="pdfBtn" href="#" aria-label="Request the password for the private employee proof PDF">
+            <span data-i18n>🔒 Employee Proof</span><span class="proof-tag" data-i18n>Private PDF</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -533,6 +607,8 @@ const DATA = {
    change the matching left side here too, otherwise it stays in English. */
 const TE = {
   "🔒 Private PDF": "🔒 గోప్య PDF",
+  "🔒 Employee Proof": "🔒 ఉద్యోగ ధృవీకరణపత్రం",
+  "Private PDF": "గోప్య PDF",
   "Shanti Raj": "శాంతి రాజ్",
   "Monthly income": "నెలవారీ ఆదాయం",
   "Up to ₹ 1 Lakh": "₹ 1 లక్ష వరకు",
@@ -768,30 +844,38 @@ $("shareBtn").addEventListener("click", async () => {
   } catch (err) { /* user cancelled sharing */ }
 });
 
-// Private PDF password request
+// Employee Proof: ask whether the visitor already has the PDF password
 $("pdfBtn").addEventListener("click", function (e) {
   e.preventDefault();
-  const choice = confirm(
-    "This is a private, password-protected document.\n\n" +
-    "Please request the password from the owner first.\n\n" +
-    "OK = I already have the password. Open PDF.\n" +
-    "Cancel = Request password through WhatsApp."
+  if (!DATA.privatePdf) return;
+
+  const hasPassword = window.confirm(
+    "Do you have the password to open the private Employee Proof PDF?\n\n" +
+    "OK = Yes, open the private PDF.\n" +
+    "Cancel = No, request the password through WhatsApp and then open the PDF."
   );
-  if (choice) {
+
+  if (hasPassword) {
     window.open(DATA.privatePdf, "_blank", "noopener");
-  } else {
-    const message = encodeURIComponent(
-      "Hello Shanti Raj, I viewed your biodata. I would like to request the password to open your private biodata PDF. Thank you."
-    );
-    window.open("https://wa.me/" + DATA.whatsapp + "?text=" + message, "_blank", "noopener");
+    return;
   }
+
+  const message = encodeURIComponent(
+    "Hello Shanti Raj, I viewed your biodata and would like to request the password to access your private Employee Proof PDF. Please share the password. Thank you."
+  );
+  const whatsappUrl = "https://wa.me/" + DATA.whatsapp + "?text=" + message;
+
+  // Open WhatsApp with the prepared request, then open the password-protected PDF.
+  window.open(whatsappUrl, "_blank", "noopener");
+  window.location.href = DATA.privatePdf;
 });
 
 /* ===== Draws all the text in the chosen language ===== */
 function render(){
   if (DATA.privatePdf) {
-    $("pdfBtn").href = DATA.privatePdf;
-    $("pdfBtn").classList.remove("hidden");
+    $("employeeProofWrap").classList.remove("hidden");
+  } else {
+    $("employeeProofWrap").classList.add("hidden");
   }
   const words = DATA.watermark || [];
   $("watermark").innerHTML = words.length ? Array.from({length: 9}, (_, r) =>
